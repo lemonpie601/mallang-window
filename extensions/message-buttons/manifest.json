@@ -1,0 +1,16 @@
+{
+  "kind": "marinara.personal-extension",
+  "version": 1,
+  "config": {
+    "name": "메시지 버튼 접기",
+    "version": "1.1.0",
+    "description": "메시지 아래 버튼을 맨 앞의 ☰ 하나로 접어요. ☰를 누르면 나머지 버튼이 이름과 함께 위로 하나씩 올라와요. 목록 끝의 '꺼낼 버튼 고르기'로 밖에 둘 버튼을 골라요. Marinara Desktop Win11 테마에도 들어 있으니, 테마를 쓰면 이 확장은 꺼 주세요.",
+    "runtime": "client",
+    "capabilities": [
+      "full_page_access"
+    ],
+    "jsPaths": [
+      "msgtray.js"
+    ]
+  }
+}
