@@ -1,17 +1,22 @@
 // ──────────────────────────────────────────────────────────────
 // Marinara Desktop — message buttons folded behind one menu button.
-// Each message's button row keeps the buttons you pinned and ends with a
-// ☰ button. ☰ slides the others up from it one by one, each with its
+// Each message's button row starts with a ☰ button and keeps the buttons
+// you pinned. ☰ slides the others up from it one by one, each with its
 // name. "꺼낼 버튼 고르기" at the end of that list switches to picking:
 // tapping a button moves it between the row and the menu, and the choice
 // is saved. Marinara's own buttons are only shown, hidden and moved with
 // CSS (they stay where React put them); their clicks are their own.
-// Only in the desktop layout (html.mdos); the classic layout is untouched.
+// Inside the theme it works in the desktop layout only (html.mdos). The
+// same file is the standalone "메시지 버튼 접기" extension
+// (tools/build-standalone.mjs), which works in any layout. Both share one
+// key, so only the one that started last runs.
 // ──────────────────────────────────────────────────────────────
 (() => {
   "use strict";
   const KEY = Symbol.for("marinara.desktop.msgtray.v1");
   if (typeof window[KEY] === "function") window[KEY]();
+  // styles.js defines MDOS_LATE_CSS only in the theme's bundle.
+  const SCOPE = typeof MDOS_LATE_CSS === "undefined" ? "html" : "html.mdos";
 
   const KO = /^ko/i.test(document.documentElement.lang || navigator.language || "");
   const T = KO
@@ -36,12 +41,12 @@
   style.setAttribute(OWN, "style");
   style.textContent = String.raw`
 .mari-message-actions > [data-mdos-tray-own] { display: none !important; }
-html.mdos .mari-message-actions > [data-mdos-tray-own] { display: inline-flex !important; }
-html.mdos .mari-message-actions[data-mdos-tray] { position: relative; }
-html.mdos .mari-message-actions[data-mdos-tray-open] { opacity: 1 !important; z-index: 40; }
+${SCOPE} .mari-message-actions > [data-mdos-tray-own] { display: inline-flex !important; }
+${SCOPE} .mari-message-actions[data-mdos-tray] { position: relative; }
+${SCOPE} .mari-message-actions[data-mdos-tray-open] { opacity: 1 !important; z-index: 40; }
 
 /* Menu items: pills stacked up (or down) from the ☰ button. */
-html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] {
   position: absolute !important;
   z-index: 40;
   top: calc(var(--mdos-tray-y, 0px) - (var(--mdos-ti, 0) + 1) * ${STEP}px);
@@ -57,7 +62,8 @@ html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] {
   justify-content: flex-start !important;
   white-space: nowrap;
   border-radius: 999px !important;
-  background: var(--mdos-tray-bg) !important;
+  /* A see-through popover colour is laid over the page colour, so text never shows through. */
+  background: linear-gradient(var(--mdos-tray-bg), var(--mdos-tray-bg)), var(--background, #fff) !important;
   color: var(--mdos-tray-fg) !important;
   box-shadow:
     0 6px 18px rgba(0, 0, 0, 0.18),
@@ -74,30 +80,30 @@ html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] {
     background-color 120ms ease,
     visibility 0s linear 160ms !important;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray] {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray] {
   --mdos-tray-bg: var(--popover, var(--card, #fff));
   --mdos-tray-fg: var(--popover-foreground, var(--foreground, #222));
 }
 /* Reading view: a sheet a little lighter than the page, so it lifts off the text. */
-html.mdos:not(#mdos-tray):is([data-mdos-rp="book"], [data-mdos-rp="night"]) .rpg-chat-area [data-mdos-tray] {
+${SCOPE}:not(#mdos-tray):is([data-mdos-rp="book"], [data-mdos-rp="night"]) .rpg-chat-area [data-mdos-tray] {
   --mdos-tray-bg: color-mix(in srgb, var(--mdos-paper, #f5efe0) 78%, #fff);
   --mdos-tray-fg: var(--mdos-ink, #3b3127);
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-align="end"] > [data-mdos-tuck] {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-align="end"] > [data-mdos-tuck] {
   left: auto;
   right: var(--mdos-tray-r, 0px);
   transform-origin: 100% 100%;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-dir="down"] > [data-mdos-tuck] {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-dir="down"] > [data-mdos-tuck] {
   top: calc(var(--mdos-tray-y, 0px) + var(--mdos-tray-h, 36px) + 4px + var(--mdos-ti, 0) * ${STEP}px);
   transform: translateY(-12px) scale(0.9);
   transform-origin: 0% 0%;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-dir="down"][data-mdos-tray-align="end"] > [data-mdos-tuck] {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-dir="down"][data-mdos-tray-align="end"] > [data-mdos-tuck] {
   transform-origin: 100% 0%;
 }
 /* Open: one after another, nearest first, with a little spring. */
-html.mdos:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open] > [data-mdos-tuck] {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open] > [data-mdos-tuck] {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -108,48 +114,50 @@ html.mdos:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open] > [data-mdos-tuc
     background-color 120ms ease,
     visibility 0s !important;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck]:hover {
-  background: color-mix(in srgb, var(--mdos-tray-fg) 8%, var(--mdos-tray-bg)) !important;
+${SCOPE}:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck]:hover {
+  background:
+    linear-gradient(color-mix(in srgb, var(--mdos-tray-fg) 8%, transparent), color-mix(in srgb, var(--mdos-tray-fg) 8%, transparent)),
+    linear-gradient(var(--mdos-tray-bg), var(--mdos-tray-bg)), var(--background, #fff) !important;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] svg {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] svg {
   flex: none;
   width: 16px;
   height: 16px;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck]::after {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck]::after {
   content: attr(data-mdos-label);
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] > button {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck] > button {
   width: auto !important;
   height: auto !important;
   background: transparent !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  html.mdos:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck], html.mdos:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open] > [data-mdos-tuck] { transition: none !important; transform: none !important; }
+  ${SCOPE}:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck], ${SCOPE}:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open] > [data-mdos-tuck] { transition: none !important; transform: none !important; }
 }
 html.mdos-calm:not(#mdos-tray) [data-mdos-tray] > [data-mdos-tuck], html.mdos-calm:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open] > [data-mdos-tuck] { transition-duration: 0s !important; transition-delay: 0s !important; }
 
 /* ☰ turns into ✕ while open. */
-html.mdos .mdos-tray-btn svg path {
+${SCOPE} .mdos-tray-btn svg path {
   transform-box: view-box;
   transform-origin: 12px 12px;
   transition: transform 220ms ease, opacity 160ms ease;
 }
-html.mdos .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l1 { transform: rotate(45deg) translateY(5px); }
-html.mdos .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l2 { opacity: 0; transform: scaleX(0); }
-html.mdos .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l3 { transform: rotate(-45deg) translateY(-5px); }
+${SCOPE} .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l1 { transform: rotate(45deg) translateY(5px); }
+${SCOPE} .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l2 { opacity: 0; transform: scaleX(0); }
+${SCOPE} .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l3 { transform: rotate(-45deg) translateY(-5px); }
 
 /* Choosing: buttons in the row get a − badge, menu items a +. */
-html.mdos [data-mdos-tray-edit] > [data-mdos-act]:not([data-mdos-tuck]) {
+${SCOPE} [data-mdos-tray-edit] > [data-mdos-act]:not([data-mdos-tuck]) {
   position: relative;
   border-radius: 10px !important;
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary, #4f8cff) 55%, transparent);
   animation: mdos-tray-wiggle 0.5s ease-in-out infinite alternate;
 }
-html.mdos [data-mdos-tray-edit] > [data-mdos-act]:not([data-mdos-tuck])::before {
+${SCOPE} [data-mdos-tray-edit] > [data-mdos-act]:not([data-mdos-tuck])::before {
   content: "−";
   position: absolute;
   top: -5px;
@@ -162,7 +170,7 @@ html.mdos [data-mdos-tray-edit] > [data-mdos-act]:not([data-mdos-tuck])::before 
   font: 700 12px/15px system-ui, sans-serif;
   text-align: center;
 }
-html.mdos [data-mdos-tray-edit] > [data-mdos-tuck][data-mdos-act]::before {
+${SCOPE} [data-mdos-tray-edit] > [data-mdos-tuck][data-mdos-act]::before {
   content: "+";
   flex: none;
   width: 16px;
@@ -173,7 +181,7 @@ html.mdos [data-mdos-tray-edit] > [data-mdos-tuck][data-mdos-act]::before {
   font: 700 13px/16px system-ui, sans-serif;
   text-align: center;
 }
-html.mdos:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
+${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
   background: var(--primary, #4f8cff) !important;
   color: var(--primary-foreground, #fff) !important;
 }
@@ -182,7 +190,7 @@ html.mdos:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
   to { rotate: 2deg; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.mdos [data-mdos-tray-edit] > [data-mdos-act] { animation: none !important; }
+  ${SCOPE} [data-mdos-tray-edit] > [data-mdos-act] { animation: none !important; }
 }
 `;
   document.head.append(style);
@@ -273,9 +281,9 @@ html.mdos:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     setAttr(row, "data-mdos-tray-edit", editing && openRow === row ? "" : null);
     toggle.setAttribute("aria-label", openRow === row ? T.close : T.more);
     toggle.title = openRow === row ? T.close : T.more;
-    // Ours stay last: the menu before ☰, ☰ at the end of the row.
-    if (toggle.previousElementSibling !== edit) row.append(edit);
-    if (row.lastElementChild !== toggle) row.append(toggle);
+    // ☰ opens the row; the picking button (a menu item, placed by CSS) ends it.
+    if (row.firstElementChild !== toggle) row.prepend(toggle);
+    if (row.lastElementChild !== edit) row.append(edit);
   }
   const refreshAll = () => document.querySelectorAll(ROW).forEach(apply);
 
