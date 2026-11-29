@@ -150,7 +150,12 @@ ${SCOPE} .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l1 { transform: rotate(
 ${SCOPE} .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l2 { opacity: 0; transform: scaleX(0); }
 ${SCOPE} .mdos-tray-btn[aria-expanded="true"] .mdos-tray-l3 { transform: rotate(-45deg) translateY(-5px); }
 
-/* Choosing: buttons in the row get a − badge, menu items a +. */
+/* Choosing: buttons take no clicks (the script reads the press by position),
+   buttons in the row get a − badge, menu items a +. */
+${SCOPE}:not(#mdos-tray) [data-mdos-tray][data-mdos-tray-open][data-mdos-tray-edit] > [data-mdos-act] {
+  pointer-events: none !important;
+  cursor: pointer;
+}
 ${SCOPE} [data-mdos-tray-edit] > [data-mdos-act]:not([data-mdos-tuck]) {
   position: relative;
   border-radius: 10px !important;
@@ -350,17 +355,52 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     target.addEventListener(type, fn, opts);
     disposers.push(() => target.removeEventListener(type, fn, opts));
   };
-  // Choosing: a tap moves the button instead of running it.
+  // Choosing: a tap moves the button instead of running it. The buttons take
+  // no pointer events while choosing (CSS), so no click ever reaches them,
+  // not even other extensions' (a regenerate confirmation listens on window).
+  // The press is matched to a button by position, and the click it makes is
+  // swallowed.
+  let swallowUntil = 0;
+  const itemAt = (x, y) =>
+    [...openRow.querySelectorAll(":scope > [data-mdos-act]")].find((el) => {
+      const b = el.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    });
   on(
-    document,
-    "click",
+    window,
+    "pointerdown",
     (event) => {
-      if (!editing || !openRow || !(event.target instanceof Element)) return;
-      const item = event.target.closest("[data-mdos-act]");
+      if (!editing || !openRow) return;
+      const item = itemAt(event.clientX, event.clientY);
+      if (!item) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      swallowUntil = performance.now() + 800;
+      togglePin(item, openRow);
+    },
+    true,
+  );
+  on(
+    window,
+    "keydown",
+    (event) => {
+      if (!editing || !openRow || (event.key !== "Enter" && event.key !== " ")) return;
+      const item = document.activeElement?.closest?.("[data-mdos-act]");
       if (!item || item.parentElement !== openRow) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       togglePin(item, openRow);
+    },
+    true,
+  );
+  on(
+    window,
+    "click",
+    (event) => {
+      if (performance.now() > swallowUntil) return;
+      swallowUntil = 0;
+      event.preventDefault();
+      event.stopImmediatePropagation();
     },
     true,
   );
