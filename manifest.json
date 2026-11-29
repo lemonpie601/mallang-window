@@ -14,6 +14,7 @@
       "receipt.js",
       "styles.js",
       "charcount.js",
+      "msgtray.js",
       "hasless.js",
       "desktop.js"
     ],
