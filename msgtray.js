@@ -210,13 +210,13 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
   };
 
   // One action = a button, or a wrapper holding exactly one button. Groups
-  // (swipe arrows and the like) and the "thinking" button stay in the row.
+  // (swipe arrows and the like) stay in the row.
   const buttonOf = (el) => (el.matches("button") ? el : el.querySelectorAll("button").length === 1 ? el.querySelector("button") : null);
   const itemsOf = (row) =>
     [...row.children].filter((el) => {
       if (el.hasAttribute(OWN)) return false;
       const button = buttonOf(el);
-      return !!button && !button.hasAttribute("data-message-thinking-action");
+      return !!button;
     });
   const nameOf = (el) => {
     const button = buttonOf(el);
@@ -264,11 +264,15 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     const reference = buttonOf(items[0]);
     const edit = ownButton(row, "edit", reference);
     const toggle = ownButton(row, "toggle", reference);
+    // While a reply streams, Marinara hides every button but "View thoughts"
+    // (its class names that button); keep that one in the row meanwhile.
+    const streaming = row.className.includes("data-message-thinking-action");
     let index = 0;
     items.forEach((el, position) => {
       const name = nameOf(el);
       setAttr(el, "data-mdos-act", "");
-      if (isPinned(name, position)) {
+      const thinking = streaming && !!buttonOf(el)?.hasAttribute("data-message-thinking-action");
+      if (thinking || isPinned(name, position)) {
         setAttr(el, "data-mdos-tuck", null);
         setAttr(el, "data-mdos-label", null);
         el.style.removeProperty("--mdos-ti");
@@ -445,7 +449,7 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
   const observer = new MutationObserver((records) => {
     for (const record of records) {
       const target = record.target;
-      if (target instanceof Element && target.matches(ROW)) pending.add(target);
+      if (target instanceof Element && target.matches(ROW)) pending.add(target); // its children or its class (streaming)
       for (const node of record.addedNodes) {
         if (!(node instanceof Element) || node.hasAttribute(OWN)) continue;
         if (node.matches(ROW)) pending.add(node);
@@ -484,7 +488,7 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     .catch(() => {})
     .finally(() => {
       if (window[KEY] !== cleanup) return;
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
       refreshAll();
     });
 })();
