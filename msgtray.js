@@ -7,8 +7,8 @@
 // is saved. Marinara's own buttons are only shown, hidden and moved with
 // CSS (they stay where React put them); their clicks are their own.
 // Inside the theme it works in the desktop layout only (html.mdos). The
-// same file is the standalone "메시지 버튼 접기" extension
-// (tools/build-standalone.mjs), which works in any layout. Both share one
+// same file also runs on its own as the "메시지 버튼 접기" extension
+// (shipped separately as a zip), which works in any layout. Both share one
 // key, so only the one that started last runs.
 // ──────────────────────────────────────────────────────────────
 (() => {
