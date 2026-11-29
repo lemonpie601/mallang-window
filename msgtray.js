@@ -267,6 +267,8 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     // While a reply streams, Marinara hides every button but "View thoughts"
     // (its class names that button); keep that one in the row meanwhile.
     const streaming = row.className.includes("data-message-thinking-action");
+    // A reply started streaming into this message: an open menu folds.
+    if (streaming && openRow === row) return close();
     let index = 0;
     items.forEach((el, position) => {
       const name = nameOf(el);
@@ -409,15 +411,38 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     },
     true,
   );
-  // A button from the menu ran: fold the menu, unless it opened something of its own.
-  on(document, "click", (event) => {
-    if (editing || !openRow || !(event.target instanceof Element)) return;
-    const item = event.target.closest("[data-mdos-tuck][data-mdos-act]");
-    if (!item || item.parentElement !== openRow) return;
+  // A button from the menu ran: fold the menu, unless it opened something of
+  // its own. Armed on the press, not the click: another extension can swallow
+  // the click (스와이프 가드 asks before regenerating), and the menu then stayed
+  // open over the reply that followed.
+  const foldAfter = (item) =>
     marinara.setTimeout(() => {
-      if (!buttonOf(item)?.matches('[aria-expanded="true"]')) close();
+      if (!editing && openRow === item.parentElement && !buttonOf(item)?.matches('[aria-expanded="true"]')) close();
     }, 0);
-  });
+  const menuItem = (target) => {
+    if (editing || !openRow || !(target instanceof Element)) return null;
+    const item = target.closest("[data-mdos-tuck][data-mdos-act]");
+    return item && item.parentElement === openRow ? item : null;
+  };
+  on(
+    window,
+    "pointerdown",
+    (event) => {
+      const item = menuItem(event.target);
+      if (item) window.addEventListener("pointerup", () => foldAfter(item), { capture: true, once: true });
+    },
+    true,
+  );
+  on(
+    window,
+    "keydown",
+    (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const item = menuItem(document.activeElement);
+      if (item) foldAfter(item);
+    },
+    true,
+  );
   on(
     document,
     "pointerdown",
