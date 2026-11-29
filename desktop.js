@@ -852,9 +852,11 @@ const STORAGE_BUDGET = 900_000; // extension storage is capped at 1 MB of JSON
 const SEL = {
   root: "#root",
   shell: '[data-component="AppShell"]',
-  chats: '[data-component="ChatSidebarSlot"]',
+  // Marinara 2.5.3: Chats and the panels share one sidebar (SidebarSlot). Its
+  // two layers are our two side windows; Marinara shows one of them at a time.
+  chats: 'div[data-component="ChatSidebarPanel"]',
   main: '[data-component="CenterContent"]',
-  panel: '[data-component="RightPanelDesktopSlot"]',
+  panel: '[data-component="RightPanelDesktop"]',
   topbar: '[data-component="TopBar"]',
   hub: '[data-component="HomeBrowserHub"]',
   homePage: '[data-component="HomeBrowserHub.HomePage"]',
@@ -1509,7 +1511,8 @@ function storeImage(apply) {
 
 const isOpen = (sel) => {
   const el = $once(sel);
-  return !!el && el.getAttribute("aria-hidden") !== "true";
+  // A sidebar layer can be the shown one while the whole sidebar is closed.
+  return !!el && el.getAttribute("aria-hidden") !== "true" && !el.closest('[data-component="SidebarSlot"][aria-hidden="true"]');
 };
 const chatsOpen = () => isOpen(SEL.chats);
 const panelOpen = () => isOpen(SEL.panel);

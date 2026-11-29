@@ -1713,7 +1713,7 @@ html.mdos-touch .mari-chat-sidebar input.mari-chrome-field {
   box-shadow: none !important;
   font-size: 15px !important;
 }
-html.mdos-touch .mari-chat-sidebar select.mari-chrome-sort-field {
+html.mdos-touch .mari-chat-sidebar :is(select, [role="combobox"]).mari-chrome-sort-field {
   height: 38px !important;
   border: 0 !important;
   border-radius: 8px !important;
@@ -1721,7 +1721,7 @@ html.mdos-touch .mari-chat-sidebar select.mari-chrome-sort-field {
   box-shadow: none !important;
   font-size: 13px !important;
 }
-html.mdos-touch .mari-chat-sidebar :is(input.mari-chrome-field, select.mari-chrome-sort-field) ~ button.mari-chrome-control--small,
+html.mdos-touch .mari-chat-sidebar :is(input.mari-chrome-field, :is(select, [role="combobox"]).mari-chrome-sort-field) ~ button.mari-chrome-control--small,
 html.mdos-touch .mari-chat-sidebar div[data-mh-field] ~ button.mari-chrome-control--small {
   width: 38px !important;
   height: 38px !important;
@@ -1910,7 +1910,7 @@ html.mdos-desktop [data-mdos-win="chats"] .mari-chat-sidebar[data-mdos-list] inp
   background-color: color-mix(in srgb, var(--app-ink) 7%, transparent) !important;
   box-shadow: none !important;
 }
-html.mdos-desktop [data-mdos-win="chats"] .mari-chat-sidebar[data-mdos-list] select.mari-chrome-field {
+html.mdos-desktop [data-mdos-win="chats"] .mari-chat-sidebar[data-mdos-list] :is(select, [role="combobox"]).mari-chrome-field {
   border: 0 !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -3648,7 +3648,7 @@ html.mdos-touch :is(.mari-window[data-presentation="sheet"], [data-component="Ri
 }
 
 /* Fields: taller, rounder, filled. */
-html.mdos-touch :is(.mari-window[data-presentation="sheet"], [data-component="RightPanel"], aside[data-component="MobileDetailSheet"]) :is(.mari-chrome-field, select, input[type="text"], input[type="number"], input[type="search"], textarea) {
+html.mdos-touch :is(.mari-window[data-presentation="sheet"], [data-component="RightPanel"], aside[data-component="MobileDetailSheet"]) :is(.mari-chrome-field, select, [role="combobox"], input[type="text"], input[type="number"], input[type="search"], textarea) {
   min-width: 0;
   border-radius: var(--mdos-r-2) !important;
   font-size: 16px; /* no iOS zoom on focus */
@@ -4644,7 +4644,7 @@ html.mdos:not(.mdos-touch) .mari-window:not([data-presentation="sheet"], .mari-w
   background: var(--mdos-sh-card) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
 }
-html.mdos:not(.mdos-touch) .mari-window:not([data-presentation="sheet"], .mari-window-bubble) :is(select, .mari-chrome-field, input[type="text"], input[type="number"], input[type="search"]) {
+html.mdos:not(.mdos-touch) .mari-window:not([data-presentation="sheet"], .mari-window-bubble) :is(select, [role="combobox"], .mari-chrome-field, input[type="text"], input[type="number"], input[type="search"]) {
   border-radius: var(--mdos-r-1, 10px) !important;
 }
 html.mdos:not(.mdos-touch) .mari-window:not([data-presentation="sheet"], .mari-window-bubble) [data-settings-switch-track] {

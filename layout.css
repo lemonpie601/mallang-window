@@ -61,7 +61,7 @@ html.mdos [data-mdos-win="chats"] .mari-sidebar-header {
 }
 
 /* Search / sort row and folder button: compact. */
-html.mdos [data-mdos-win="chats"] .mari-chat-sidebar :is(input.mari-chrome-field, select.mari-chrome-field) {
+html.mdos [data-mdos-win="chats"] .mari-chat-sidebar :is(input.mari-chrome-field, :is(select, [role="combobox"]).mari-chrome-field) {
   height: 28px !important;
 }
 html.mdos [data-mdos-win="chats"] .mari-chat-sidebar .mari-chrome-control--small.h-10 {

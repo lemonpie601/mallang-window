@@ -131,8 +131,21 @@ html.mdos [data-mdos-win="panel"] {
   --mari-right-panel-width: var(--mdos-panel-w) !important;
 }
 
+/* Marinara 2.5.3 puts Chats and the panels in one sidebar. Its two layers are
+   our chats and panel windows, so the sidebar and its sliding box drop out of
+   the layout: no width taken from the chat, no clipping, no transform that
+   would pin our fixed windows inside it. */
+html.mdos [data-component="SidebarSlot"],
+html.mdos [data-component="SidebarSlotPanel"] {
+  display: contents !important;
+}
+html.mdos [data-component="SidebarSlotPanel"]::after {
+  display: none !important;
+}
+
 /* Closed windows shrink away instead of collapsing to 0 px. */
 html.mdos [data-mdos-win][aria-hidden="true"],
+html.mdos [data-component="SidebarSlot"][aria-hidden="true"] [data-mdos-win],
 html.mdos.mdos-main-min:not(.mdos-desktop-home) [data-mdos-win="main"] {
   opacity: 0;
   transform: scale(0.94) translateY(10px);
@@ -152,19 +165,6 @@ html.mdos.mdos-main-min:not(.mdos-desktop-home) [data-mdos-win="main"] {
     visibility 0s linear 400ms !important;
 }
 
-/* Side-window contents fill the window; their own header is the title bar. */
-html.mdos [data-mdos-win="chats"] > [data-component="ChatSidebarPanel"],
-html.mdos [data-mdos-win="panel"] > [data-component="RightPanelDesktop"] {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: auto !important;
-  height: auto !important;
-  transform: none !important;
-  transition: none !important;
-}
 html.mdos [data-mdos-win] .mari-shell-panel-edge::after {
   display: none !important;
 }
@@ -2310,7 +2310,7 @@ html.mdos-desktop [data-mdos-win="chats"] .mari-sidebar-header h2[data-mdos-titl
 /* A page with a transparent background showed the black meant for videos.
    Wide pages are laid out at 100%/z of the window and scaled by z. */
 /* An editor took the chat's place: the list hides behind the window (desktop.js editorShown). */
-html.mdos-editing [data-component="ChatSidebarSlot"] {
+html.mdos-editing [data-mdos-win="chats"] {
   opacity: 0 !important;
   pointer-events: none !important;
 }
