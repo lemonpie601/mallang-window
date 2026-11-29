@@ -290,9 +290,10 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
     setAttr(row, "data-mdos-tray-edit", editing && openRow === row ? "" : null);
     toggle.setAttribute("aria-label", openRow === row ? T.close : T.more);
     toggle.title = openRow === row ? T.close : T.more;
-    // ☰ opens the row; the picking button (a menu item, placed by CSS) ends it.
+    // ☰ opens the row. The picking button is a menu item placed by CSS, so
+    // where it sits in the row does not matter (other extensions add after it).
     if (row.firstElementChild !== toggle) row.prepend(toggle);
-    if (row.lastElementChild !== edit) row.append(edit);
+    if (edit.parentElement !== row) row.append(edit);
   }
   const refreshAll = () => document.querySelectorAll(ROW).forEach(apply);
 
@@ -437,8 +438,9 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
   // Rows and their buttons come and go with React: batch the rows to look at.
   const pending = new Set();
   let frame = 0;
+  let burst = 0;
+  let burstAt = 0;
   const flush = () => {
-    frame = 0;
     for (const row of pending) if (row.isConnected) apply(row);
     pending.clear();
     if (openRow && !openRow.isConnected) {
@@ -456,7 +458,23 @@ ${SCOPE}:not(#mdos-tray) [data-mdos-tray-edit] > .mdos-tray-edit {
         else if (node.firstElementChild) node.querySelectorAll(ROW).forEach((row) => pending.add(row));
       }
     }
-    if (pending.size && !frame) frame = requestAnimationFrame(flush);
+    // Now, not on the next frame: Marinara draws a streaming reply inside
+    // animation frames, so waiting a frame showed a new row unfolded for one
+    // frame (a flash). Mutation callbacks always run before the page paints.
+    // A row that keeps changing in a burst (something else rearranging it)
+    // falls back to once a frame.
+    if (!pending.size) return;
+    const now = performance.now();
+    if (now - burstAt > 50) {
+      burstAt = now;
+      burst = 0;
+    }
+    if (++burst <= 30) flush();
+    else if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        flush();
+      });
   });
 
   function cleanup() {
